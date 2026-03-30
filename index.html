@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance AI Pro — Medibuilder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <!-- Google Identity Services (OAuth 2.0) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 4px; }
+
+    /* ── 애니메이션 ── */
+    @keyframes fadeIn   { from{opacity:0}                            to{opacity:1} }
+    @keyframes slideUp  { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+    @keyframes slideIn  { from{transform:translateX(12px);opacity:0} to{transform:translateX(0);opacity:1} }
+    @keyframes popIn    { from{transform:scale(.94);opacity:0}       to{transform:scale(1);opacity:1} }
+    @keyframes blink    { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
+    @keyframes spin     { to{transform:rotate(360deg)} }
+    @keyframes pulse    { 0%,100%{opacity:1} 50%{opacity:.4} }
+    @keyframes shimmer  { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+    @keyframes gradMove { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+
+    .anim-fadeIn  { animation:fadeIn .3s ease both }
+    .anim-slideUp { animation:slideUp .35s cubic-bezier(.34,1.4,.64,1) both }
+    .anim-slideIn { animation:slideIn .25s ease both }
+    .anim-popIn   { animation:popIn .22s cubic-bezier(.34,1.4,.64,1) both }
+    .spin         { animation:spin .8s linear infinite }
+    .pulse-dot    { animation:pulse 2s ease infinite }
+
+    /* ── 로그인 배경 그라디언트 ── */
+    .login-bg {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 25%, #4338ca 50%, #6d28d9 75%, #7c3aed 100%);
+      background-size: 400% 400%;
+      animation: gradMove 8s ease infinite;
+    }
+
+    /* ── 글래스모피즘 ── */
+    .glass       { backdrop-filter:blur(16px); background:rgba(255,255,255,.9); }
+    .glass-dark  { backdrop-filter:blur(16px); background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15); }
+
+    /* ── 카드 호버 ── */
+    .rule-card { transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease; }
+    .rule-card:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(0,0,0,.08); border-color:#c7d2fe !important; }
+
+    /* ── 탭 ── */
+    .tab-btn { transition:all .2s ease; }
+    .tab-btn.active { background:white; color:#4f46e5; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+
+    /* ── 버튼 press ── */
+    .btn-press { transition:transform .1s ease,opacity .1s ease; }
+    .btn-press:active { transform:scale(.96); }
+
+    /* ── 로딩 점 ── */
+    .dot { display:inline-block;width:6px;height:6px;border-radius:50%;background:#94a3b8;animation:blink 1.2s infinite; }
+    .dot:nth-child(2){animation-delay:.2s} .dot:nth-child(3){animation-delay:.4s}
+
+    /* ── 스켈레톤 shimmer ── */
+    .skeleton {
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s ease infinite;
+    }
+
+    /* ── 사이드바 ── */
+    .cat-item { transition:background .15s ease; cursor:pointer; }
+    .cat-item:hover { background:#f8fafc; }
+    .cat-item.active { background:#eef2ff; }
+    .cat-item.active .cat-label { color:#4f46e5; font-weight:600; }
+    .del-btn  { transition:background .15s,color .15s; }
+    .del-btn:hover  { background:#fef2f2; color:#ef4444; }
+    .edit-btn { transition:background .15s,color .15s; }
+    .edit-btn:hover { background:#eef2ff; color:#4f46e5; }
+
+    /* ── 포커스 링 ── */
+    .focus-ring:focus { outline:none; box-shadow:0 0 0 3px rgba(99,102,241,.15); border-color:#818cf8 !important; }
+
+    /* ── 문서 상태 뱃지 ── */
+    .badge-done    { background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }
+    .badge-pending { background:#fffbeb; color:#92400e; border:1px solid #fde68a; }
+    .badge-new     { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
+
+    /* ── AI 답변 섹션 ── */
+    .ai-section+.ai-section { border-top:1px solid #f1f5f9; margin-top:10px; padding-top:10px; }
+
+    /* ── 라인 클램프 ── */
+    .clamp2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .clamp3 { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+
+    /* ── 토스트 ── */
+    .toast { animation:slideIn .25s ease; }
+
+    /* ── 유저 아바타 ── */
+    .user-avatar { background:linear-gradient(135deg,#6366f1,#8b5cf6); }
+
+    /* ── 권한 없음 화면 ── */
+    .denied-bg {
+      background: linear-gradient(135deg, #7f1d1d, #991b1b);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+<!-- ══════════════════════════════════════════════════
+     토스트 컨테이너
+══════════════════════════════════════════════════ -->
+<div id="toast-wrap" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
+
+<!-- ══════════════════════════════════════════════════
+     ① 로그인 화면
+══════════════════════════════════════════════════ -->
+<div id="login-screen" class="login-bg fixed inset-0 z-[9000] flex items-center justify-center p-4">
+
+  <!-- 떠다니는 배경 도형들 -->
+  <div class="absolute inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-white/5 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-white/5 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/2 left-1/2 w-48 h-48 bg-purple-400/10 rounded-full blur-2xl"></div>
+  </div>
+
+  <div class="relative w-full max-w-md">
+
+    <!-- 로고 카드 -->
+    <div class="anim-slideUp text-center mb-8">
+      <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl">
+        <i class="fa-solid fa-brain text-white text-3xl"></i>
+      </div>
+      <h1 class="text-2xl font-bold text-white">Finance AI Pro</h1>
+      <p class="text-indigo-200 text-sm mt-1">재무팀 AI 가이드라인 관리 시스템</p>
+      <p class="text-indigo-300/70 text-xs mt-1">Powered by Medibuilder</p>
+    </div>
+
+    <!-- 로그인 카드 -->
+    <div class="anim-slideUp glass-dark rounded-3xl p-8" style="animation-delay:.1s">
+
+      <!-- 첫 설정 안내 (Client ID 미설정 시) -->
+      <div id="setup-notice" class="hidden mb-5 bg-amber-500/20 border border-amber-400/30 rounded-xl p-3.5">
+        <div class="flex gap-2.5">
+          <i class="fa-solid fa-triangle-exclamation text-amber-300 mt-0.5 flex-shrink-0"></i>
+          <div>
+            <p class="text-amber-200 text-xs font-semibold mb-1">초기 설정이 필요합니다</p>
+            <p class="text-amber-300/80 text-xs leading-relaxed">Google Cloud Console에서 OAuth 클라이언트 ID를 생성 후, 아래 설정 버튼을 눌러 입력해주세요.</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-white/70 text-sm text-center mb-6">회사 이메일 계정으로 로그인하세요</p>
+
+      <!-- Google Sign-In 버튼 -->
+      <div id="google-signin-btn" class="flex justify-center mb-4">
+        <!-- Google GIS가 여기에 버튼을 렌더링합니다 -->
+        <div class="w-full h-11 skeleton rounded-xl"></div>
+      </div>
+
+      <!-- 데모 모드 버튼 (개발/테스트용) -->
+      <button onclick="demoLogin()" class="btn-press w-full py-2.5 rounded-xl border border-white/20 text-white/60 hover:text-white hover:border-white/40 text-sm font-medium transition-all">
+        <i class="fa-solid fa-flask mr-2 text-xs"></i>데모 모드로 시작 (테스트용)
+      </button>
+
+      <div class="flex items-center gap-3 my-5">
+        <div class="flex-1 h-px bg-white/10"></div>
+        <span class="text-white/30 text-xs">또는</span>
+        <div class="flex-1 h-px bg-white/10"></div>
+      </div>
+
+      <!-- 설정 버튼 -->
+      <button onclick="openConfigModal()" class="btn-press w-full py-2.5 rounded-xl border border-white/20 hover:border-white/40 text-white/60 hover:text-white text-sm font-medium transition-all flex items-center justify-center gap-2">
+        <i class="fa-solid fa-gear text-xs"></i>앱 설정 (관리자용)
+      </button>
+
+      <p class="text-white/30 text-xs text-center mt-5">
+        <i class="fa-solid fa-lock mr-1"></i>
+        인가된 <strong class="text-white/50">@medibuilder.com</strong> 계정만 접근 가능합니다
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     ② 권한 없음 화면
+══════════════════════════════════════════════════ -->
+<div id="denied-screen" class="denied-bg fixed inset-0 z-[8900] hidden flex-col items-center justify-center text-center p-4">
+  <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
+    <i class="fa-solid fa-ban text-red-300 text-3xl"></i>
+  </div>
+  <h2 class="text-xl font-bold text-white mb-2">접근 권한 없음</h2>
+  <p class="text-red-200 text-sm mb-1">이 계정은 Finance AI Pro 접근 권한이 없습니다.</p>
+  <p id="denied-email" class="text-red-300/70 text-xs mb-6"></p>
+  <p class="text-red-200/60 text-xs mb-6">관리자(sh.yoon@medibuilder.com)에게 권한 요청을 해주세요.</p>
+  <button onclick="logoutUser()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors border border-white/20">
+    <i class="fa-solid fa-arrow-right-from-bracket mr-2"></i>다른 계정으로 로그인
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     ③ 앱 설정 모달 (Client ID, API URL, 권한 관리)
+══════════════════════════════════════════════════ -->
+<div id="config-modal" class="hidden fixed inset-0 z-[8800] anim-fadeIn">
+  <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeConfigModal()"></div>
+  <div class="relative flex items-center justify-center min-h-screen p-4">
+    <div class="anim-popIn bg-white rounded-3xl shadow-2xl w-full max-w-xl overflow-hidden">
+      <div class="bg-gradient-to-r from-indigo-600 to-purple-700 px-7 py-5 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">앱 설정</h3>
+          <p class="text-indigo-200 text-xs mt-0.5">관리자 전용 — Google 연동 설정</p>
+        </div>
+        <button onclick="closeConfigModal()" class="w-8 h-8 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <div class="p-7 space-y-5 max-h-[70vh] overflow-y-auto">
+
+        <!-- Google OAuth Client ID -->
+        <div class="bg-slate-50 rounded-2xl p-4">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-6 h-6 bg-indigo-100 rounded-lg flex items-center justify-center">
+              <i class="fa-brands fa-google text-indigo-600 text-xs"></i>
+            </div>
+            <p class="text-sm font-bold text-gray-800">Google OAuth Client ID</p>
+          </div>
+          <input id="cfg-client-id" type="text"
+            placeholder="xxxx.apps.googleusercontent.com"
+            class="focus-ring w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-800 bg-white transition-colors">
+          <p class="text-xs text-gray-400 mt-2">
+            <a href="https://console.cloud.google.com/apis/credentials" target="_blank" class="text-indigo-500 hover:underline">Google Cloud Console</a>
+            → API 및 서비스 → 사용자 인증 정보 → OAuth 2.0 클라이언트 ID 생성
+          </p>
+        </div>
+
+        <!-- Apps Script URL -->
+        <div class="bg-slate-50 rounded-2xl p-4">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-6 h-6 bg-emerald-100 rounded-lg flex items-center justify-center">
+              <i class="fa-solid fa-server text-emerald-600 text-xs"></i>
+            </div>
+            <p class="text-sm font-bold text-gray-800">Apps Script 웹앱 URL</p>
+          </div>
+          <input id="cfg-api-url" type="text"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            class="focus-ring w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-800 bg-white transition-colors">
+        </div>
+
+        <!-- Google Drive 폴더 ID -->
+        <div class="bg-slate-50 rounded-2xl p-4">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-6 h-6 bg-amber-100 rounded-lg flex items-center justify-center">
+              <i class="fa-brands fa-google-drive text-amber-600 text-xs"></i>
+            </div>
+            <p class="text-sm font-bold text-gray-800">Google Drive 폴더 ID</p>
+          </div>
+          <input id="cfg-folder-id" type="text"
+            placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms"
+            class="focus-ring w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-800 bg-white transition-colors">
+          <p class="text-xs text-gray-400 mt-2">Google Drive 폴더 URL에서 마지막 ID 부분을 복사하세요</p>
+        </div>
+
+        <!-- 허용 이메일 도메인 / 개별 이메일 -->
+        <div class="bg-slate-50 rounded-2xl p-4">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-6 h-6 bg-rose-100 rounded-lg flex items-center justify-center">
+              <i class="fa-solid fa-shield-halved text-rose-600 text-xs"></i>
+            </div>
+            <p class="text-sm font-bold text-gray-800">접근 허용 이메일</p>
+          </div>
+          <p class="text-xs text-gray-500 mb-2">도메인(@medibuilder.com) 또는 개별 이메일을 줄바꿈으로 구분해 입력하세요</p>
+          <textarea id="cfg-allowed" rows="4"
+            placeholder="@medibuilder.com&#10;partner@example.com&#10;consultant@gmail.com"
+            class="focus-ring w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-800 bg-white resize-none transition-colors"></textarea>
+        </div>
+
+      </div>
+
+      <div class="flex gap-2.5 px-7 pb-6 pt-2 border-t border-gray-100">
+        <button onclick="closeConfigModal()" class="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">취소</button>
+        <button onclick="saveConfig()" class="btn-press flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-colors">설정 저장 및 적용</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     규정 추가/편집 모달
+══════════════════════════════════════════════════ -->
+<div id="rule-modal" class="hidden fixed inset-0 z-50 anim-fadeIn">
+  <div class="absolute inset-0 bg-black/30 backdrop-blur-[2px]" onclick="closeRuleModal()"></div>
+  <div class="relative flex items-center justify-center min-h-screen p-4">
+    <div class="anim-popIn bg-white rounded-2xl shadow-2xl w-full max-w-lg">
+      <div class="flex items-center justify-between px-6 pt-5 pb-4 border-b border-gray-100">
+        <h3 id="rule-modal-title" class="text-base font-bold text-gray-900"></h3>
+        <button onclick="closeRuleModal()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors">
+          <i class="fa-solid fa-xmark text-gray-400"></i>
+        </button>
+      </div>
+      <div class="px-6 py-5 space-y-4">
+        <div>
+          <label class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5 block">카테고리</label>
+          <select id="rm-cat" class="focus-ring w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 transition-colors"></select>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5 block">규정 제목</label>
+          <input id="rm-title" type="text" placeholder="예: 야근 식대 신청 기준" class="focus-ring w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-800 transition-colors">
+        </div>
+        <div>
+          <label class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5 block">규정 내용</label>
+          <textarea id="rm-content" rows="5" placeholder="규정 세부 내용을 입력하세요" class="focus-ring w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-800 resize-none transition-colors"></textarea>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5 block">필수 증빙 <span class="font-normal text-gray-400 normal-case">(쉼표 구분)</span></label>
+          <input id="rm-evidence" type="text" placeholder="예: 영수증, 지출결의서" class="focus-ring w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-800 transition-colors">
+        </div>
+      </div>
+      <div class="flex gap-2.5 px-6 pb-5">
+        <button onclick="closeRuleModal()" class="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">취소</button>
+        <button onclick="saveRule()" class="btn-press flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-colors">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     삭제 확인 모달
+══════════════════════════════════════════════════ -->
+<div id="del-modal" class="hidden fixed inset-0 z-50 anim-fadeIn">
+  <div class="absolute inset-0 bg-black/30 backdrop-blur-[2px]" onclick="closeDelModal()"></div>
+  <div class="relative flex items-center justify-center min-h-screen p-4">
+    <div class="anim-popIn bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center">
+      <div class="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <i class="fa-solid fa-trash-can text-red-400 text-lg"></i>
+      </div>
+      <p class="text-sm font-bold text-gray-900 mb-1">규정을 삭제할까요?</p>
+      <p class="text-xs text-gray-400 mb-5">이 작업은 되돌릴 수 없습니다.</p>
+      <div class="flex gap-2.5">
+        <button onclick="closeDelModal()" class="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">취소</button>
+        <button onclick="confirmDelete()" class="btn-press flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-bold transition-colors">삭제</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     ④ 메인 앱 (로그인 후 표시)
+══════════════════════════════════════════════════ -->
+<div id="main-app" class="hidden flex flex-col" style="height:100vh">
+
+  <!-- ── 헤더 ── -->
+  <header class="glass sticky top-0 z-30 border-b border-gray-100 shadow-sm flex-shrink-0">
+    <div class="flex items-center justify-between px-5 py-2.5">
+
+      <!-- 로고 -->
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-sm">
+          <i class="fa-solid fa-brain text-white text-sm"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-bold text-gray-900">Finance AI Pro</span>
+            <span class="text-[9px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-md tracking-wide">MEDIBUILDER</span>
+          </div>
+          <p class="text-[10px] text-gray-400 leading-tight">재무팀 AI 가이드라인 관리 시스템</p>
+        </div>
+      </div>
+
+      <!-- 헤더 우측 -->
+      <div class="flex items-center gap-2">
+        <!-- 통계 -->
+        <div class="hidden lg:flex items-center gap-3 mr-3 text-xs text-gray-500">
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-file-lines text-indigo-400 text-[11px]"></i>
+            규정 <strong id="hd-rules" class="text-gray-800 ml-0.5">0</strong>개
+          </div>
+          <div class="w-px h-3 bg-gray-200"></div>
+          <div class="flex items-center gap-1.5">
+            <i class="fa-brands fa-google-drive text-amber-400 text-[11px]"></i>
+            문서 <strong id="hd-docs" class="text-gray-800 ml-0.5">0</strong>개
+          </div>
+        </div>
+
+        <!-- 연결 상태 -->
+        <div id="conn-badge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold bg-gray-50 border-gray-200 text-gray-500">
+          <span id="conn-dot" class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+          <span id="conn-txt">오프라인</span>
+        </div>
+
+        <!-- 새로고침 -->
+        <button onclick="syncAll()" title="동기화"
+          class="btn-press w-8 h-8 flex items-center justify-center rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-400 hover:text-indigo-500 transition-colors">
+          <i class="fa-solid fa-rotate-right text-xs" id="sync-icon"></i>
+        </button>
+
+        <!-- 설정 -->
+        <button onclick="openConfigModal()"
+          class="btn-press w-8 h-8 flex items-center justify-center rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-400 hover:text-indigo-500 transition-colors">
+          <i class="fa-solid fa-gear text-xs"></i>
+        </button>
+
+        <!-- 내보내기 -->
+        <button onclick="exportData()"
+          class="btn-press flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-600 transition-colors">
+          <i class="fa-solid fa-download text-[11px]"></i>백업
+        </button>
+
+        <!-- 구분선 -->
+        <div class="w-px h-6 bg-gray-200"></div>
+
+        <!-- 사용자 정보 -->
+        <div class="flex items-center gap-2">
+          <div id="user-avatar" class="user-avatar w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shadow-sm"></div>
+          <div class="hidden sm:block">
+            <p id="user-name"  class="text-xs font-semibold text-gray-800 leading-tight"></p>
+            <p id="user-email" class="text-[10px] text-gray-400 leading-tight"></p>
+          </div>
+        </div>
+
+        <!-- 로그아웃 -->
+        <button onclick="logoutUser()" title="로그아웃"
+          class="btn-press w-8 h-8 flex items-center justify-center rounded-xl border border-gray-200 hover:bg-red-50 hover:text-red-500 text-gray-400 transition-colors">
+          <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── 3-패널 레이아웃 ── -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- ───── 왼쪽 사이드바 ───── -->
+    <aside class="w-52 bg-white border-r border-gray-100 flex flex-col flex-shrink-0 overflow-hidden">
+
+      <!-- 사이드바 탭 -->
+      <div class="p-2 border-b border-gray-100 flex-shrink-0">
+        <div class="flex bg-gray-100 rounded-xl p-0.5 gap-0.5">
+          <button onclick="setSideTab('rules')" id="stab-rules"
+            class="tab-btn active flex-1 py-1.5 rounded-lg text-[11px] font-semibold text-center transition-all">
+            <i class="fa-solid fa-file-lines mr-1 text-[10px]"></i>규정
+          </button>
+          <button onclick="setSideTab('docs')" id="stab-docs"
+            class="tab-btn flex-1 py-1.5 rounded-lg text-[11px] font-semibold text-center text-gray-500 transition-all">
+            <i class="fa-brands fa-google-drive mr-1 text-[10px]"></i>문서
+          </button>
+        </div>
+      </div>
+
+      <!-- 규정 탭 내용 -->
+      <div id="side-rules" class="flex-1 flex flex-col overflow-hidden">
+        <div class="px-3 pt-3 pb-2">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">카테고리</span>
+            <button onclick="openCatModal()" class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-indigo-50 text-gray-300 hover:text-indigo-500 transition-colors">
+              <i class="fa-solid fa-plus text-xs"></i>
+            </button>
+          </div>
+          <!-- 전체 -->
+          <div onclick="filterCat('all')" id="cat-all"
+            class="cat-item active flex items-center gap-2.5 px-2.5 py-2 rounded-xl mb-0.5">
+            <span class="w-6 h-6 flex items-center justify-center rounded-lg bg-indigo-100 flex-shrink-0">
+              <i class="fa-solid fa-layer-group text-indigo-500 text-[11px]"></i>
+            </span>
+            <span class="cat-label text-sm text-gray-600 flex-1">전체</span>
+            <span id="cnt-all" class="text-[11px] font-bold text-gray-400"></span>
+          </div>
+        </div>
+        <div id="cat-list" class="flex-1 overflow-y-auto px-3 space-y-0.5 pb-2"></div>
+
+        <!-- AI 현황 -->
+        <div class="p-3 border-t border-gray-100 flex-shrink-0">
+          <div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl p-3">
+            <p class="text-[10px] font-bold text-indigo-600 uppercase tracking-wider mb-2">AI 학습 현황</p>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex justify-between"><span class="text-gray-500">규정</span><span id="st-rules" class="font-bold text-gray-800">0</span></div>
+              <div class="flex justify-between"><span class="text-gray-500">문서</span><span id="st-docs"  class="font-bold text-gray-800">0</span></div>
+              <div class="flex justify-between"><span class="text-gray-500">AI 상담</span><span id="st-ai"   class="font-bold text-gray-800">0</span></div>
+            </div>
+            <div class="mt-2.5">
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-gray-400">학습 완성도</span>
+                <span id="st-pct" class="font-bold text-indigo-600">0%</span>
+              </div>
+              <div class="w-full bg-white/60 rounded-full h-1.5 overflow-hidden">
+                <div id="st-bar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-700" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 문서 탭 내용 -->
+      <div id="side-docs" class="hidden flex-1 flex flex-col overflow-hidden">
+        <!-- Drive 연결 상태 -->
+        <div class="px-3 pt-3 pb-2 flex-shrink-0">
+          <div id="drive-status" class="rounded-xl p-2.5 bg-amber-50 border border-amber-100 mb-2">
+            <div class="flex items-center gap-1.5">
+              <i class="fa-brands fa-google-drive text-amber-500 text-xs"></i>
+              <span class="text-[11px] font-semibold text-amber-700">Drive 연결 대기 중</span>
+            </div>
+            <p class="text-[10px] text-amber-600 mt-0.5">설정에서 폴더 ID를 입력해주세요</p>
+          </div>
+          <button onclick="syncDocs()" class="btn-press w-full py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-600 transition-colors">
+            <i class="fa-solid fa-rotate-right mr-1 text-[10px]"></i>문서 동기화
+          </button>
+        </div>
+
+        <!-- 문서 목록 -->
+        <div id="doc-list" class="flex-1 overflow-y-auto px-3 pb-3 space-y-2">
+          <!-- 샘플 문서 목록 (연결 전 미리보기) -->
+          <div class="text-center py-6">
+            <i class="fa-brands fa-google-drive text-gray-300 text-3xl mb-3 block"></i>
+            <p class="text-xs text-gray-400 font-medium">Google Drive 문서가</p>
+            <p class="text-xs text-gray-400">여기에 표시됩니다</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ───── 가운데 메인 ───── -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+
+      <!-- 검색 & 도구바 -->
+      <div class="bg-white border-b border-gray-100 px-5 py-3 flex-shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-300 text-sm"></i>
+            <input id="search-inp" type="text" placeholder="규정 및 문서 통합 검색..."
+              class="focus-ring w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white text-sm text-gray-800 transition-all"
+              oninput="doSearch()">
+          </div>
+          <div class="flex items-center bg-gray-100 rounded-xl p-0.5 gap-0.5">
+            <button onclick="setView('grid')" id="vbtn-grid" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-gray-700 shadow-sm transition-all"><i class="fa-solid fa-grip"></i></button>
+            <button onclick="setView('list')" id="vbtn-list" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-gray-400 transition-all"><i class="fa-solid fa-list"></i></button>
+          </div>
+          <button onclick="openAddModal()"
+            class="btn-press flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors">
+            <i class="fa-solid fa-plus text-xs"></i>규정 추가
+          </button>
+        </div>
+        <!-- 필터 표시 -->
+        <div id="filter-bar" style="display:none" class="mt-2 flex items-center gap-2">
+          <span class="text-[11px] text-gray-400">필터:</span>
+          <span id="filter-chip" class="text-[11px] font-semibold bg-indigo-50 text-indigo-600 px-2.5 py-0.5 rounded-full"></span>
+          <span id="filter-cnt" class="text-[11px] text-gray-400"></span>
+          <button onclick="clearFilter()" class="text-[11px] text-gray-400 hover:text-red-500 transition-colors ml-1"><i class="fa-solid fa-xmark"></i> 초기화</button>
+        </div>
+      </div>
+
+      <!-- 규정 카드 영역 -->
+      <div class="flex-1 overflow-y-auto p-5">
+        <div id="empty-state" style="display:none;flex-direction:column" class="items-center justify-center h-64 text-center">
+          <div class="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mb-4">
+            <i class="fa-solid fa-folder-open text-gray-300 text-2xl"></i>
+          </div>
+          <p class="text-sm font-semibold text-gray-400">등록된 규정이 없습니다</p>
+          <button onclick="openAddModal()" class="mt-4 px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-sm font-semibold transition-colors">첫 규정 추가하기</button>
+        </div>
+        <div id="cards-wrap"></div>
+      </div>
+    </main>
+
+    <!-- ───── 오른쪽 AI 상담 패널 ───── -->
+    <aside class="w-[340px] bg-white border-l border-gray-100 flex flex-col flex-shrink-0 overflow-hidden">
+
+      <!-- AI 패널 헤더 -->
+      <div class="px-4 py-3 border-b border-gray-100 flex-shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl flex items-center justify-center shadow-sm">
+            <i class="fa-solid fa-robot text-white text-sm"></i>
+          </div>
+          <div class="flex-1">
+            <h2 class="text-sm font-bold text-gray-900 leading-tight">AI 재무 상담사</h2>
+            <p class="text-[11px] text-gray-400 leading-tight">규정 + Drive 문서 기반 답변</p>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="w-1.5 h-1.5 bg-green-400 rounded-full pulse-dot"></span>
+            <span class="text-[11px] font-semibold text-green-600">온라인</span>
+          </div>
+        </div>
+
+        <!-- AI 데이터 소스 표시 -->
+        <div class="flex items-center gap-2 mt-2.5">
+          <span class="text-[10px] text-gray-400">학습 소스:</span>
+          <span id="src-rules" class="text-[10px] font-semibold bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full">규정 0건</span>
+          <span id="src-docs" class="text-[10px] font-semibold bg-amber-50 text-amber-600 px-2 py-0.5 rounded-full">문서 0건</span>
+        </div>
+      </div>
+
+      <!-- 채팅 메시지 -->
+      <div id="chat-msgs" class="flex-1 overflow-y-auto p-4 space-y-3">
+        <div class="anim-slideIn flex gap-2.5">
+          <div class="w-7 h-7 bg-gradient-to-br from-violet-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+            <i class="fa-solid fa-robot text-white text-xs"></i>
+          </div>
+          <div class="bg-slate-50 rounded-2xl rounded-tl-sm px-3.5 py-2.5 max-w-[260px]">
+            <p class="text-xs text-gray-700 font-medium leading-relaxed">안녕하세요! 재무 AI 상담사입니다 👋</p>
+            <p class="text-[11px] text-gray-500 mt-1.5 leading-relaxed">
+              등록된 <strong>규정</strong>과 Google Drive에 업로드된 <strong>메뉴얼/가이드라인</strong>을 모두 학습해 답변드립니다.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 빠른 질문 -->
+      <div class="px-4 py-2.5 border-t border-gray-50 flex-shrink-0">
+        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">빠른 질문</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="quickAsk('야근 식대를 신청하려면 어떻게 해야 하나요?')"    class="px-2.5 py-1 rounded-full bg-slate-50 hover:bg-indigo-50 hover:text-indigo-600 text-[11px] text-gray-500 border border-gray-100 transition-colors">야근 식대</button>
+          <button onclick="quickAsk('Amarnth10 사용 방법이 무엇인가요?')"             class="px-2.5 py-1 rounded-full bg-slate-50 hover:bg-amber-50 hover:text-amber-600 text-[11px] text-gray-500 border border-gray-100 transition-colors">Amarnth10</button>
+          <button onclick="quickAsk('소모품과 비품의 구분 기준이 무엇인가요?')"       class="px-2.5 py-1 rounded-full bg-slate-50 hover:bg-indigo-50 hover:text-indigo-600 text-[11px] text-gray-500 border border-gray-100 transition-colors">비품 구분</button>
+          <button onclick="quickAsk('법인카드로 어디서 사용하면 안 되나요?')"         class="px-2.5 py-1 rounded-full bg-slate-50 hover:bg-indigo-50 hover:text-indigo-600 text-[11px] text-gray-500 border border-gray-100 transition-colors">법인카드</button>
+          <button onclick="quickAsk('300만원 지출 결재는 누가 하나요?')"              class="px-2.5 py-1 rounded-full bg-slate-50 hover:bg-indigo-50 hover:text-indigo-600 text-[11px] text-gray-500 border border-gray-100 transition-colors">결재 권한</button>
+        </div>
+      </div>
+
+      <!-- 채팅 입력 -->
+      <div class="p-3 border-t border-gray-100 flex-shrink-0">
+        <div class="flex gap-2">
+          <input id="chat-inp" type="text" placeholder="재무 규정 또는 메뉴얼에 대해 질문하세요..."
+            class="focus-ring flex-1 px-3.5 py-2.5 rounded-xl border border-gray-200 bg-slate-50 focus:bg-white text-sm text-gray-800 transition-all"
+            onkeydown="if(event.key==='Enter')sendChat()">
+          <button onclick="sendChat()"
+            class="btn-press w-10 h-10 bg-gradient-to-br from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 rounded-xl flex items-center justify-center shadow-sm transition-all flex-shrink-0">
+            <i class="fa-solid fa-paper-plane text-white text-xs"></i>
+          </button>
+        </div>
+        <p class="text-[10px] text-gray-300 text-center mt-1.5">등록 규정 + Google Drive 문서 기반</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     카테고리 추가 모달
+══════════════════════════════════════════════════ -->
+<div id="cat-modal" class="hidden fixed inset-0 z-50 anim-fadeIn">
+  <div class="absolute inset-0 bg-black/30 backdrop-blur-[2px]" onclick="closeCatModal()"></div>
+  <div class="relative flex items-center justify-center min-h-screen p-4">
+    <div class="anim-popIn bg-white rounded-2xl shadow-2xl w-full max-w-sm">
+      <div class="flex items-center justify-between px-6 pt-5 pb-4 border-b border-gray-100">
+        <h3 class="text-base font-bold text-gray-900">새 카테고리 추가</h3>
+        <button onclick="closeCatModal()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100"><i class="fa-solid fa-xmark text-gray-400"></i></button>
+      </div>
+      <div class="px-6 py-5 space-y-4">
+        <div><label class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5 block">카테고리명</label>
+          <input id="cm-name" type="text" placeholder="예: 해외출장" class="focus-ring w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-800 transition-colors"></div>
+        <div><label class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5 block">아이콘 (Font Awesome)</label>
+          <input id="cm-icon" type="text" placeholder="예: fa-globe" class="focus-ring w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-800 transition-colors">
+          <p class="text-[11px] text-gray-400 mt-1.5">→ <a href="https://fontawesome.com/icons" target="_blank" class="text-indigo-500 hover:underline">fontawesome.com/icons</a></p></div>
+      </div>
+      <div class="flex gap-2.5 px-6 pb-5">
+        <button onclick="closeCatModal()" class="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">취소</button>
+        <button onclick="addCategory()" class="btn-press flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-colors">추가</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     JavaScript
+══════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ────────────────────────────────────────────────
+//  설정값 (localStorage 영속)
+// ────────────────────────────────────────────────
+const LS = {
+  CLIENT_ID:   'fab_client_id',
+  API_URL:     'fab_api_url',
+  FOLDER_ID:   'fab_folder_id',
+  ALLOWED:     'fab_allowed_emails',
+  AI_COUNT:    'fab_ai_count',
+  USER:        'fab_current_user',
+};
+
+let CFG = {
+  clientId:  localStorage.getItem(LS.CLIENT_ID)  || '',
+  apiUrl:    localStorage.getItem(LS.API_URL)     || '',
+  folderId:  localStorage.getItem(LS.FOLDER_ID)  || '',
+  allowed:   localStorage.getItem(LS.ALLOWED)    || '@medibuilder.com',
+};
+
+// ────────────────────────────────────────────────
+//  색상 팔레트
+// ────────────────────────────────────────────────
+const PALETTES = {
+  orange: {bg:'#fff7ed',text:'#c2410c',border:'#fed7aa',icon:'#f97316'},
+  blue:   {bg:'#eff6ff',text:'#1d4ed8',border:'#bfdbfe',icon:'#3b82f6'},
+  emerald:{bg:'#ecfdf5',text:'#065f46',border:'#a7f3d0',icon:'#10b981'},
+  purple: {bg:'#faf5ff',text:'#6d28d9',border:'#ddd6fe',icon:'#8b5cf6'},
+  amber:  {bg:'#fffbeb',text:'#92400e',border:'#fde68a',icon:'#f59e0b'},
+  sky:    {bg:'#f0f9ff',text:'#0369a1',border:'#bae6fd',icon:'#0ea5e9'},
+  rose:   {bg:'#fff1f2',text:'#be123c',border:'#fecdd3',icon:'#f43f5e'},
+  slate:  {bg:'#f8fafc',text:'#475569',border:'#e2e8f0',icon:'#64748b'},
+  indigo: {bg:'#eef2ff',text:'#3730a3',border:'#c7d2fe',icon:'#6366f1'},
+  teal:   {bg:'#f0fdfa',text:'#115e59',border:'#99f6e4',icon:'#14b8a6'},
+};
+
+const DEFAULT_CATS = [
+  {id:'식대',    name:'식대',       icon:'fa-utensils',          hue:'orange'},
+  {id:'비품',    name:'비품/소모품', icon:'fa-box-open',          hue:'blue'},
+  {id:'출장',    name:'출장',       icon:'fa-plane',             hue:'emerald'},
+  {id:'접대비',  name:'접대비',     icon:'fa-champagne-glasses', hue:'purple'},
+  {id:'전결권',  name:'전결권',     icon:'fa-stamp',             hue:'amber'},
+  {id:'계정과목',name:'계정과목',   icon:'fa-book',              hue:'sky'},
+  {id:'복리후생',name:'복리후생',   icon:'fa-heart',             hue:'rose'},
+  {id:'법인카드',name:'법인카드',   icon:'fa-credit-card',       hue:'slate'},
+];
+
+const DEFAULT_RULES = [
+  {id:1,catId:'식대',   title:'야근 식대 규정',       content:'오후 7시 이후 근무 시 인당 1만 2천원 이내 지원. 개인카드 결제 후 영수증 첨부 필요. 팀 회식 인당 3만원.',        evidence:'영수증, 지출결의서',             updatedAt:'2025-03-15'},
+  {id:2,catId:'비품',   title:'소모품 vs 비품 구분',  content:'단가 10만원 미만 소모품비, 이상 비품(자산). 렌탈 자산은 지급수수료.',                                          evidence:'견적서, 구매영수증, 자산등록카드', updatedAt:'2025-03-10'},
+  {id:3,catId:'출장',   title:'국내 출장 경비 기준',  content:'교통비 실비(KTX 특실 불가). 숙박 1박 10만원 이내. 일비 임원 5만/팀장 4만/사원 3만원.',                        evidence:'출장신청서, 교통비영수증, 숙박영수증', updatedAt:'2025-02-28'},
+  {id:4,catId:'접대비', title:'거래처 접대 한도',     content:'1회 접대 임원 결재 50만원, 팀장 결재 20만원 이내. 주류 포함 사전 승인 필요.',                                 evidence:'접대비신청서, 영수증, 참석자명단', updatedAt:'2025-03-01'},
+  {id:5,catId:'전결권', title:'지출 결재 전결 기준',  content:'50만원 미만 팀장 전결. 50~500만원 본부장. 500만원 이상 CEO.',                                                 evidence:'지출결의서, 견적서(100만원 이상)', updatedAt:'2025-03-20'},
+  {id:6,catId:'법인카드',title:'법인카드 사용 규정', content:'업무 목적만 사용. 사용 후 3영업일 내 영수증 첨부 필수. 현금서비스·주유·마트 불가.',                            evidence:'법인카드영수증, 사용용도확인서',   updatedAt:'2025-03-22'},
+  {id:7,catId:'복리후생',title:'경조사비 지원 기준', content:'결혼 축의금 본인 20만/자녀 10만. 조의금 20만. 출산선물 10만 상품권.',                                          evidence:'경조사신청서, 청첩장/부고장사본', updatedAt:'2025-01-15'},
+  {id:8,catId:'계정과목',title:'복리후생비 vs 급여', content:'전 직원 균등 지원 복리후생비. 개인별 차등은 급여. 식대 비과세 월 20만 초과분 급여 과세.',                       evidence:'지급내역서, 근거규정',           updatedAt:'2025-02-10'},
+];
+
+// ────────────────────────────────────────────────
+//  앱 상태
+// ────────────────────────────────────────────────
+const S = {
+  user:       null,           // 로그인한 사용자
+  cats:       [],
+  rules:      [],
+  documents:  [],             // Google Drive 문서 목록
+  curCat:     'all',
+  view:       'grid',
+  searchQ:    '',
+  sideTab:    'rules',        // 'rules' | 'docs'
+  editingId:  null,
+  deletingId: null,
+  aiCount:    parseInt(localStorage.getItem(LS.AI_COUNT)||'0'),
+  nextId:     100,
+  connected:  false,
+};
+
+// ────────────────────────────────────────────────
+//  유틸
+// ────────────────────────────────────────────────
+function esc(t) { const d=document.createElement('div'); d.appendChild(document.createTextNode(String(t||''))); return d.innerHTML; }
+function getPal(catId)  { const c=S.cats.find(x=>x.id===catId); return PALETTES[(c&&c.hue)||'indigo']||PALETTES.indigo; }
+function getIcon(catId) { const c=S.cats.find(x=>x.id===catId); return c?c.icon:'fa-tag'; }
+function getName(catId) { const c=S.cats.find(x=>x.id===catId); return c?c.name:catId; }
+function todayStr()     { return new Date().toISOString().slice(0,10); }
+function evArr(s)       { return s?s.split(',').map(x=>x.trim()).filter(Boolean):[]; }
+
+function toast(msg, type='success') {
+  const MAP = {
+    success: {icon:'fa-circle-check',   cls:'bg-white border-green-200 text-green-700',   icls:'text-green-500'},
+    warning: {icon:'fa-triangle-exclamation', cls:'bg-white border-amber-200 text-amber-700',  icls:'text-amber-500'},
+    error:   {icon:'fa-circle-xmark',   cls:'bg-white border-red-200   text-red-700',     icls:'text-red-500'},
+    info:    {icon:'fa-circle-info',    cls:'bg-white border-blue-200  text-blue-700',    icls:'text-blue-500'},
+  };
+  const m = MAP[type]||MAP.info;
+  const el = document.createElement('div');
+  el.className = `toast pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-sm font-medium ${m.cls}`;
+  el.innerHTML = `<i class="fa-solid ${m.icon} ${m.icls}"></i><span>${esc(msg)}</span>`;
+  document.getElementById('toast-wrap').appendChild(el);
+  setTimeout(()=>{ el.style.transition='opacity .3s,transform .3s'; el.style.opacity='0'; el.style.transform='translateX(12px)'; setTimeout(()=>el.remove(),320); }, 3500);
+}
+
+// ────────────────────────────────────────────────
+//  인증 — 허용 이메일 확인
+// ────────────────────────────────────────────────
+function isEmailAllowed(email) {
+  const rules = CFG.allowed.split('\n').map(s=>s.trim()).filter(Boolean);
+  return rules.some(r => r.startsWith('@') ? email.endsWith(r) : email === r);
+}
+
+// ────────────────────────────────────────────────
+//  Google Sign-In 처리
+// ────────────────────────────────────────────────
+function handleGoogleCredential(response) {
+  try {
+    // JWT 디코딩 (base64)
+    const payload = JSON.parse(atob(response.credential.split('.')[1]));
+    const { email, name, picture } = payload;
+
+    if (!isEmailAllowed(email)) {
+      document.getElementById('denied-email').textContent = email;
+      document.getElementById('denied-screen').style.display = 'flex';
+      return;
+    }
+    loginSuccess({ email, name, picture });
+  } catch(e) {
+    toast('로그인 처리 중 오류가 발생했습니다.', 'error');
+  }
+}
+
+function loginSuccess(user) {
+  S.user = user;
+  localStorage.setItem(LS.USER, JSON.stringify(user));
+  showMainApp(user);
+}
+
+function demoLogin() {
+  loginSuccess({
+    email:   'sh.yoon@medibuilder.com',
+    name:    '윤성현',
+    picture: null
+  });
+}
+
+function logoutUser() {
+  S.user = null;
+  localStorage.removeItem(LS.USER);
+  document.getElementById('main-app').style.display     = 'none';
+  document.getElementById('denied-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display  = 'flex';
+  google && google.accounts && google.accounts.id.disableAutoSelect();
+}
+
+// ────────────────────────────────────────────────
+//  메인 앱 표시
+// ────────────────────────────────────────────────
+function showMainApp(user) {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('main-app').style.display     = 'flex';
+
+  // 사용자 정보 렌더링
+  const initials = (user.name||'U').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const avatar   = document.getElementById('user-avatar');
+  if (user.picture) {
+    avatar.innerHTML = `<img src="${esc(user.picture)}" class="w-full h-full rounded-full object-cover">`;
+  } else {
+    avatar.textContent = initials;
+  }
+  document.getElementById('user-name').textContent  = user.name  || '';
+  document.getElementById('user-email').textContent = user.email || '';
+
+  // 데이터 로드
+  S.cats  = JSON.parse(JSON.stringify(DEFAULT_CATS));
+  S.rules = JSON.parse(JSON.stringify(DEFAULT_RULES));
+  S.nextId = DEFAULT_RULES.length + 1;
+
+  if (CFG.apiUrl) loadFromAPI();
+  else { renderAll(); }
+}
+
+// ────────────────────────────────────────────────
+//  API 연동
+// ────────────────────────────────────────────────
+async function loadFromAPI() {
+  setConn('syncing');
+  try {
+    const res  = await fetch(`${CFG.apiUrl}?action=getData`);
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+    if (data.cats  && data.cats.length)  S.cats  = data.cats.map(c=>({...c}));
+    if (data.rules && data.rules.length) S.rules = data.rules.map(r=>({...r, id:+r.id||0}));
+    if (data.docs  && data.docs.length)  S.documents = data.docs;
+    S.nextId = Math.max(0, ...S.rules.map(r=>r.id)) + 1;
+    setConn('connected');
+    renderDocs();
+  } catch(e) {
+    setConn('offline');
+  }
+  renderAll();
+}
+
+async function apiPost(action, data={}) {
+  if (!CFG.apiUrl) return;
+  await fetch(CFG.apiUrl, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({action,data}) });
+}
+
+async function syncAll() {
+  if (!CFG.apiUrl) { toast('Apps Script URL이 설정되지 않았습니다.','warning'); return; }
+  const icon = document.getElementById('sync-icon');
+  icon.classList.add('spin');
+  await loadFromAPI();
+  icon.classList.remove('spin');
+  toast('동기화 완료','success');
+}
+
+async function syncDocs() {
+  if (!CFG.folderId) { toast('Google Drive 폴더 ID를 먼저 설정해주세요.','warning'); openConfigModal(); return; }
+  toast('문서 동기화 중...','info');
+  await syncAll();
+}
+
+function setConn(status) {
+  const badge = document.getElementById('conn-badge');
+  const dot   = document.getElementById('conn-dot');
+  const txt   = document.getElementById('conn-txt');
+  if (status === 'connected') {
+    badge.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold bg-emerald-50 border-emerald-200 text-emerald-600';
+    dot.className   = 'w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-dot';
+    txt.textContent = '연결됨';
+    S.connected = true;
+  } else if (status === 'syncing') {
+    badge.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold bg-blue-50 border-blue-200 text-blue-600';
+    dot.className   = 'w-1.5 h-1.5 rounded-full bg-blue-400';
+    txt.textContent = '동기화 중';
+  } else {
+    badge.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold bg-gray-50 border-gray-200 text-gray-500';
+    dot.className   = 'w-1.5 h-1.5 rounded-full bg-gray-400';
+    txt.textContent = '오프라인';
+    S.connected = false;
+  }
+}
+
+// ────────────────────────────────────────────────
+//  설정 모달
+// ────────────────────────────────────────────────
+function openConfigModal() {
+  document.getElementById('cfg-client-id').value = CFG.clientId;
+  document.getElementById('cfg-api-url').value   = CFG.apiUrl;
+  document.getElementById('cfg-folder-id').value = CFG.folderId;
+  document.getElementById('cfg-allowed').value   = CFG.allowed;
+  document.getElementById('config-modal').classList.remove('hidden');
+}
+function closeConfigModal() { document.getElementById('config-modal').classList.add('hidden'); }
+function saveConfig() {
+  CFG.clientId = document.getElementById('cfg-client-id').value.trim();
+  CFG.apiUrl   = document.getElementById('cfg-api-url').value.trim();
+  CFG.folderId = document.getElementById('cfg-folder-id').value.trim();
+  CFG.allowed  = document.getElementById('cfg-allowed').value.trim();
+  localStorage.setItem(LS.CLIENT_ID, CFG.clientId);
+  localStorage.setItem(LS.API_URL,   CFG.apiUrl);
+  localStorage.setItem(LS.FOLDER_ID, CFG.folderId);
+  localStorage.setItem(LS.ALLOWED,   CFG.allowed);
+  closeConfigModal();
+  toast('설정이 저장되었습니다.','success');
+  // Google Sign-In 재초기화
+  initGoogleSignIn();
+  // API 재연결
+  if (S.user && CFG.apiUrl) loadFromAPI();
+}
+
+// ────────────────────────────────────────────────
+//  Google Sign-In 초기화
+// ────────────────────────────────────────────────
+function initGoogleSignIn() {
+  const container = document.getElementById('google-signin-btn');
+  if (!CFG.clientId) {
+    container.innerHTML = `<div class="w-full py-2.5 rounded-xl bg-white/10 border border-white/20 text-white/50 text-sm text-center flex items-center justify-center gap-2 cursor-not-allowed"><i class="fa-brands fa-google"></i>Google Client ID 설정 필요</div>`;
+    document.getElementById('setup-notice').classList.remove('hidden');
+    return;
+  }
+  document.getElementById('setup-notice').classList.add('hidden');
+  try {
+    google.accounts.id.initialize({
+      client_id: CFG.clientId,
+      callback:  handleGoogleCredential,
+      auto_select: false,
+    });
+    container.innerHTML = '';
+    google.accounts.id.renderButton(container, {
+      theme:     'outline',
+      size:      'large',
+      width:     380,
+      text:      'signin_with',
+      locale:    'ko',
+    });
+  } catch(e) {
+    container.innerHTML = `<div class="w-full py-2.5 rounded-xl bg-white/10 border border-white/20 text-white/50 text-sm text-center">Google Sign-In 초기화 중...</div>`;
+    setTimeout(initGoogleSignIn, 1000);
+  }
+}
+
+// ────────────────────────────────────────────────
+//  렌더링
+// ────────────────────────────────────────────────
+function renderAll() { renderCats(); renderCards(); updateStats(); }
+
+function renderCats() {
+  const cnts = {};
+  S.rules.forEach(r=>{ cnts[r.catId]=(cnts[r.catId]||0)+1; });
+  document.getElementById('cnt-all').textContent = S.rules.length||'';
+
+  document.getElementById('cat-list').innerHTML = S.cats.map(cat => {
+    const pal=getPal(cat.id), cnt=cnts[cat.id]||0, act=S.curCat===cat.id;
+    return `<div onclick="filterCat('${esc(cat.id)}')" id="cat-${esc(cat.id)}"
+      class="cat-item ${act?'active':''} flex items-center gap-2.5 px-2.5 py-2 rounded-xl">
+      <span class="w-6 h-6 flex items-center justify-center rounded-lg flex-shrink-0" style="background:${pal.bg}">
+        <i class="fa-solid ${cat.icon} text-[11px]" style="color:${pal.icon}"></i>
+      </span>
+      <span class="cat-label text-sm text-gray-600 flex-1 truncate">${esc(cat.name)}</span>
+      ${cnt?`<span class="text-[11px] font-bold text-gray-400">${cnt}</span>`:''}
+    </div>`;
+  }).join('');
+  document.getElementById('cat-all').classList.toggle('active', S.curCat==='all');
+  const sel = document.getElementById('rm-cat');
+  if (sel) sel.innerHTML = S.cats.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+}
+
+function renderCards() {
+  let rules = [...S.rules];
+  if (S.curCat !== 'all') rules = rules.filter(r=>r.catId===S.curCat);
+  if (S.searchQ) {
+    const q=S.searchQ.toLowerCase();
+    rules = rules.filter(r =>
+      r.title.toLowerCase().includes(q)||r.content.toLowerCase().includes(q)||
+      r.catId.toLowerCase().includes(q)||(r.evidence||'').toLowerCase().includes(q)
+    );
+  }
+  const wrap=document.getElementById('cards-wrap');
+  const empty=document.getElementById('empty-state');
+  if (!rules.length) { wrap.innerHTML=''; empty.style.display='flex'; return; }
+  empty.style.display='none';
+  if (S.view==='grid') {
+    wrap.className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4';
+    wrap.innerHTML=rules.map((r,i)=>gridCard(r,i)).join('');
+  } else {
+    wrap.className='space-y-2.5';
+    wrap.innerHTML=rules.map((r,i)=>listCard(r,i)).join('');
+  }
+  const hasF=S.curCat!=='all'||S.searchQ;
+  document.getElementById('filter-bar').style.display=hasF?'flex':'none';
+  if (hasF) {
+    const parts=[];
+    if(S.curCat!=='all') parts.push(getName(S.curCat));
+    if(S.searchQ)        parts.push(`"${S.searchQ}"`);
+    document.getElementById('filter-chip').textContent=parts.join(' + ');
+    document.getElementById('filter-cnt').textContent=`${rules.length}개 결과`;
+  }
+}
+
+function gridCard(r,i) {
+  const pal=getPal(r.catId), icon=getIcon(r.catId), name=getName(r.catId), evs=evArr(r.evidence);
+  return `<div class="rule-card anim-slideUp bg-white rounded-2xl border border-gray-100 p-4 flex flex-col gap-3 shadow-sm" style="animation-delay:${i*40}ms">
+    <div class="flex items-start gap-2.5">
+      <span class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:${pal.bg}"><i class="fa-solid ${icon} text-sm" style="color:${pal.icon}"></i></span>
+      <div class="flex-1 min-w-0">
+        <h3 class="text-sm font-bold text-gray-900 leading-tight truncate">${esc(r.title)}</h3>
+        <span class="text-[11px] font-semibold mt-0.5 px-2 py-0.5 rounded-full inline-block" style="background:${pal.bg};color:${pal.text};border:1px solid ${pal.border}">${esc(name)}</span>
+      </div>
+      <div class="flex gap-0.5">
+        <button onclick="openEditModal(${r.id})" class="edit-btn w-7 h-7 flex items-center justify-center rounded-lg text-gray-300 transition-colors"><i class="fa-solid fa-pen text-xs"></i></button>
+        <button onclick="openDelModal(${r.id})"  class="del-btn  w-7 h-7 flex items-center justify-center rounded-lg text-gray-300 transition-colors"><i class="fa-solid fa-trash text-xs"></i></button>
+      </div>
+    </div>
+    <p class="text-xs text-gray-500 leading-relaxed clamp3">${esc(r.content)}</p>
+    ${evs.length?`<div class="flex flex-wrap gap-1">${evs.slice(0,3).map(e=>`<span class="text-[10px] font-medium px-2 py-0.5 rounded-full" style="background:#fffbeb;color:#92400e;border:1px solid #fde68a"><i class="fa-solid fa-paperclip mr-0.5" style="color:#fbbf24;font-size:8px"></i>${esc(e)}</span>`).join('')}${evs.length>3?`<span class="text-[10px] text-gray-400">+${evs.length-3}</span>`:''}</div>`:''}
+    <div class="flex items-center justify-between pt-2 border-t border-gray-50 mt-auto">
+      <span class="text-[10px] text-gray-300">${r.updatedAt||'-'}</span>
+      <button onclick="aiFromCard('${esc(r.title.replace(/'/g,"\\'"))}')" class="flex items-center gap-1 text-[11px] font-semibold text-violet-500 hover:text-violet-700 transition-colors"><i class="fa-solid fa-robot text-[10px]"></i> AI 상담</button>
+    </div>
+  </div>`;
+}
+
+function listCard(r,i) {
+  const pal=getPal(r.catId), icon=getIcon(r.catId), name=getName(r.catId), evs=evArr(r.evidence);
+  return `<div class="rule-card anim-slideIn bg-white rounded-xl border border-gray-100 px-4 py-3 flex items-center gap-4 shadow-sm" style="animation-delay:${i*30}ms">
+    <span class="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0" style="background:${pal.bg}"><i class="fa-solid ${icon} text-sm" style="color:${pal.icon}"></i></span>
+    <div class="flex-1 min-w-0">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-sm font-bold text-gray-900 truncate">${esc(r.title)}</span>
+        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full" style="background:${pal.bg};color:${pal.text};border:1px solid ${pal.border}">${esc(name)}</span>
+      </div>
+      <p class="text-xs text-gray-400 truncate mt-0.5">${esc(r.content)}</p>
+    </div>
+    <div class="hidden sm:flex items-center gap-1.5">${evs.slice(0,2).map(e=>`<span class="text-[10px] px-2 py-0.5 rounded-full" style="background:#fffbeb;color:#92400e;border:1px solid #fde68a">${esc(e)}</span>`).join('')}</div>
+    <div class="flex gap-0.5">
+      <button onclick="openEditModal(${r.id})" class="edit-btn w-7 h-7 flex items-center justify-center rounded-lg text-gray-300 transition-colors"><i class="fa-solid fa-pen text-xs"></i></button>
+      <button onclick="openDelModal(${r.id})"  class="del-btn  w-7 h-7 flex items-center justify-center rounded-lg text-gray-300 transition-colors"><i class="fa-solid fa-trash text-xs"></i></button>
+    </div>
+  </div>`;
+}
+
+function renderDocs() {
+  const list = document.getElementById('doc-list');
+  const statusEl = document.getElementById('drive-status');
+
+  if (!CFG.folderId) { return; }
+
+  // Drive 연결 상태 업데이트
+  statusEl.className = 'rounded-xl p-2.5 bg-emerald-50 border border-emerald-100 mb-2';
+  statusEl.innerHTML = `
+    <div class="flex items-center gap-1.5">
+      <i class="fa-brands fa-google-drive text-emerald-500 text-xs"></i>
+      <span class="text-[11px] font-semibold text-emerald-700">Drive 연결됨</span>
+    </div>
+    <p class="text-[10px] text-emerald-600 mt-0.5">${S.documents.length}개 문서 인덱싱 완료</p>`;
+
+  if (!S.documents.length) {
+    list.innerHTML = `<div class="text-center py-6"><i class="fa-solid fa-file-circle-plus text-gray-300 text-3xl mb-3 block"></i><p class="text-xs text-gray-400 font-medium">Drive 폴더에</p><p class="text-xs text-gray-400">문서를 업로드해주세요</p></div>`;
+    return;
+  }
+
+  list.innerHTML = S.documents.map(doc => {
+    const ext = doc.name.split('.').pop().toLowerCase();
+    const icon = ext==='pdf'?'fa-file-pdf text-red-500': ext==='docx'||ext==='doc'?'fa-file-word text-blue-500': 'fa-file-lines text-indigo-500';
+    const statusCls = doc.indexed?'badge-done':'badge-pending';
+    const statusTxt = doc.indexed?'학습완료':'처리중';
+    return `<div class="bg-slate-50 rounded-xl p-2.5 border border-gray-100">
+      <div class="flex items-start gap-2">
+        <i class="fa-solid ${icon} text-sm mt-0.5 flex-shrink-0"></i>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-semibold text-gray-800 truncate">${esc(doc.name)}</p>
+          <p class="text-[10px] text-gray-400 mt-0.5">${doc.size||''} · ${doc.modifiedAt||''}</p>
+        </div>
+        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0 ${statusCls}">${statusTxt}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  // 헤더 문서 카운트 업데이트
+  document.getElementById('hd-docs').textContent = S.documents.length;
+  document.getElementById('st-docs').textContent = S.documents.length;
+  document.getElementById('src-docs').textContent = `문서 ${S.documents.length}건`;
+}
+
+function updateStats() {
+  const rc=S.rules.length, cc=S.cats.length;
+  const pct=Math.min(100,Math.round(((rc+S.documents.length)/30)*100));
+  document.getElementById('hd-rules').textContent = rc;
+  document.getElementById('st-rules').textContent = rc;
+  document.getElementById('st-ai').textContent    = S.aiCount;
+  document.getElementById('st-pct').textContent   = pct+'%';
+  document.getElementById('st-bar').style.width   = pct+'%';
+  document.getElementById('src-rules').textContent = `규정 ${rc}건`;
+  localStorage.setItem(LS.AI_COUNT, S.aiCount);
+}
+
+// ────────────────────────────────────────────────
+//  탭 / 필터 / 검색 / 뷰
+// ────────────────────────────────────────────────
+function setSideTab(tab) {
+  S.sideTab = tab;
+  document.getElementById('side-rules').classList.toggle('hidden', tab!=='rules');
+  document.getElementById('side-docs').classList.toggle('hidden',  tab!=='docs');
+  document.getElementById('stab-rules').classList.toggle('active', tab==='rules');
+  document.getElementById('stab-docs').classList.toggle('active',  tab==='docs');
+}
+function filterCat(id)  { S.curCat=id; renderCats(); renderCards(); }
+function doSearch()     { S.searchQ=document.getElementById('search-inp').value; renderCards(); }
+function clearFilter()  { S.curCat='all'; S.searchQ=''; document.getElementById('search-inp').value=''; renderCats(); renderCards(); }
+function setView(v) {
+  S.view=v;
+  const on='bg-white text-gray-700 shadow-sm', off='text-gray-400';
+  document.getElementById('vbtn-grid').className=`px-2.5 py-1.5 rounded-lg text-xs font-semibold ${v==='grid'?on:off} transition-all`;
+  document.getElementById('vbtn-list').className=`px-2.5 py-1.5 rounded-lg text-xs font-semibold ${v==='list'?on:off} transition-all`;
+  renderCards();
+}
+
+// ────────────────────────────────────────────────
+//  규정 CRUD
+// ────────────────────────────────────────────────
+function openAddModal() {
+  S.editingId=null;
+  document.getElementById('rule-modal-title').textContent='새 규정 추가';
+  ['rm-title','rm-content','rm-evidence'].forEach(id=>document.getElementById(id).value='');
+  const sel=document.getElementById('rm-cat');
+  if(sel) sel.value=S.curCat!=='all'?S.curCat:(S.cats[0]?.id||'');
+  document.getElementById('rule-modal').classList.remove('hidden');
+}
+function openEditModal(id) {
+  const r=S.rules.find(x=>x.id===id); if(!r)return;
+  S.editingId=id;
+  document.getElementById('rule-modal-title').textContent='규정 편집';
+  document.getElementById('rm-cat').value     =r.catId;
+  document.getElementById('rm-title').value   =r.title;
+  document.getElementById('rm-content').value =r.content;
+  document.getElementById('rm-evidence').value=r.evidence||'';
+  document.getElementById('rule-modal').classList.remove('hidden');
+}
+function closeRuleModal() { document.getElementById('rule-modal').classList.add('hidden'); }
+async function saveRule() {
+  const catId=document.getElementById('rm-cat').value.trim();
+  const title=document.getElementById('rm-title').value.trim();
+  const content=document.getElementById('rm-content').value.trim();
+  const evidence=document.getElementById('rm-evidence').value.trim();
+  if(!title||!content){toast('제목과 내용을 입력해주세요.','warning');return;}
+  const rd={catId,title,content,evidence,updatedAt:todayStr()};
+  closeRuleModal();
+  if(S.editingId!==null){
+    const idx=S.rules.findIndex(r=>r.id===S.editingId);
+    if(idx!==-1){rd.id=S.editingId;S.rules[idx]={...S.rules[idx],...rd};}
+    await apiPost('editRule',rd); toast('규정이 수정되었습니다.','success');
+  } else {
+    rd.id=S.nextId++;S.rules.push(rd);
+    await apiPost('addRule',rd); toast('새 규정이 추가되었습니다.','success');
+  }
+  renderCats(); renderCards(); updateStats();
+}
+function openDelModal(id)  { S.deletingId=id; document.getElementById('del-modal').classList.remove('hidden'); }
+function closeDelModal()   { document.getElementById('del-modal').classList.add('hidden'); }
+async function confirmDelete() {
+  S.rules=S.rules.filter(r=>r.id!==S.deletingId);
+  closeDelModal(); renderCats(); renderCards(); updateStats();
+  toast('규정이 삭제되었습니다.','info');
+  await apiPost('deleteRule',{id:S.deletingId});
+}
+
+// ────────────────────────────────────────────────
+//  카테고리
+// ────────────────────────────────────────────────
+function openCatModal()  { document.getElementById('cm-name').value=''; document.getElementById('cm-icon').value=''; document.getElementById('cat-modal').classList.remove('hidden'); }
+function closeCatModal() { document.getElementById('cat-modal').classList.add('hidden'); }
+async function addCategory() {
+  const name=document.getElementById('cm-name').value.trim();
+  const icon=document.getElementById('cm-icon').value.trim()||'fa-tag';
+  if(!name){toast('카테고리명을 입력해주세요.','warning');return;}
+  if(S.cats.find(c=>c.id===name)){toast('이미 존재하는 카테고리입니다.','warning');return;}
+  const hues=Object.keys(PALETTES);
+  const hue=hues[S.cats.length%hues.length];
+  const cat={id:name,name,icon,hue};
+  S.cats.push(cat);
+  closeCatModal(); renderCats(); updateStats();
+  toast(`'${name}' 카테고리 추가됨`,'success');
+  await apiPost('addCategory',cat);
+}
+
+// ────────────────────────────────────────────────
+//  Export
+// ────────────────────────────────────────────────
+function exportData() {
+  const blob=new Blob([JSON.stringify({version:'3.0',exportedAt:new Date().toISOString(),categories:S.cats,rules:S.rules},null,2)],{type:'application/json'});
+  const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:`finance-backup-${todayStr()}.json`});
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(a.href);
+  toast('백업 파일이 다운로드되었습니다.','success');
+}
+
+// ────────────────────────────────────────────────
+//  AI 엔진 (규정 + 문서 통합 검색)
+// ────────────────────────────────────────────────
+const SYNONYMS = {
+  '식대':['식사','밥','야근','점심','저녁','회식','식비','끼니'],
+  '비품':['소모품','사무용품','물품','자산','장비','구매','구입','렌탈'],
+  '출장':['여행','방문','교통비','숙박','일비','ktx','항공'],
+  '접대비':['접대','거래처','고객','선물','미팅','외식'],
+  '전결권':['결재','승인','권한','전결','결재선','서명'],
+  '법인카드':['카드','법인','신용카드','영수증','청구'],
+  '복리후생':['경조사','결혼','출산','사망','조의','축의'],
+  '계정과목':['계정','과목','처리','분류','회계','세금'],
+  'amarnth':['amarnth10','아마란스','시스템','erp','프로그램','사용법','매뉴얼'],
+};
+const STOPS=new Set(['은','는','이','가','을','를','의','에','서','로','와','과','도','만','에서','입니다','합니다','어떻게','어떤','무엇','뭔가요','인가요','하나요','해야','되나요','알려주세요','궁금합니다']);
+
+function exKW(t){return t.replace(/[?!.,。]/g,'').split(/\s+/).map(w=>w.toLowerCase()).filter(w=>w.length>=2&&!STOPS.has(w));}
+function expandKW(kws){const s=new Set(kws);kws.forEach(kw=>{Object.entries(SYNONYMS).forEach(([cat,syns])=>{if(cat.includes(kw)||kw.includes(cat)||syns.some(sy=>sy.includes(kw)||kw.includes(sy))){s.add(cat);syns.forEach(sy=>s.add(sy));}});});return[...s];}
+
+function scoreRules(q) {
+  const kws=exKW(q), ekws=expandKW(kws);
+  return S.rules.map(r=>{
+    let sc=0;
+    const tl=r.title.toLowerCase(),ct=r.content.toLowerCase(),cat=r.catId.toLowerCase(),ev=(r.evidence||'').toLowerCase();
+    ekws.forEach(kw=>{if(tl.includes(kw))sc+=20;if(cat.includes(kw))sc+=15;if(ct.includes(kw))sc+=10;if(ev.includes(kw))sc+=4;});
+    kws.forEach(kw=>{if((tl+ct).includes(kw))sc+=5;});
+    return{r,sc,type:'rule'};
+  }).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc);
+}
+
+function scoreDocs(q) {
+  if (!S.documents.length) return [];
+  const kws=exKW(q), ekws=expandKW(kws);
+  return S.documents.map(doc=>{
+    let sc=0;
+    const nm=(doc.name||'').toLowerCase(), sum=(doc.summary||doc.preview||'').toLowerCase();
+    ekws.forEach(kw=>{if(nm.includes(kw))sc+=15;if(sum.includes(kw))sc+=8;});
+    kws.forEach(kw=>{if((nm+sum).includes(kw))sc+=5;});
+    return{doc,sc,type:'document'};
+  }).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc);
+}
+
+function mkJudgment(q,rule) {
+  const lq=q.toLowerCase();
+  const m=lq.match(/(\d+)\s*만\s*원/);
+  if(m&&rule&&rule.catId==='전결권'){const a=+m[1];if(a<50)return'✅ 팀장 전결로 처리 가능합니다.';if(a<500)return'⚠️ 본부장 결재가 필요합니다.';return'🔴 CEO 결재가 필요한 금액입니다.';}
+  if(/가능|됩니까|되나요|할 수/.test(lq)) return '✅ 등록된 규정에 따라 처리 가능합니다.';
+  if(/안 되|불가|금지/.test(lq))          return '🚫 해당 사항은 규정상 허용되지 않습니다.';
+  if(/어떻게|방법|절차/.test(lq))         return '📋 아래 내용을 참고해 진행해 주세요.';
+  if(/한도|얼마|기준|금액/.test(lq))      return '💡 적용 기준을 안내드립니다.';
+  if(/amarnth|매뉴얼|사용법/.test(lq))    return '📖 관련 가이드 문서를 찾았습니다.';
+  return '✅ 관련 내용을 찾았습니다.';
+}
+
+function genAI(q) {
+  const ruleResults = scoreRules(q);
+  const docResults  = scoreDocs(q);
+
+  if (!ruleResults.length && !docResults.length) return { found: false };
+
+  const topRule = ruleResults[0];
+  const topDoc  = docResults[0];
+
+  // 문서가 더 관련성 높으면 문서 우선
+  const docFirst = topDoc && (!topRule || topDoc.sc > topRule.sc * 0.8);
+
+  return {
+    found:      true,
+    judgment:   mkJudgment(q, topRule?.r),
+    topRule:    topRule?.r || null,
+    topDoc:     topDoc?.doc || null,
+    docFirst,
+    relRules:   ruleResults.slice(docFirst?0:1, 3).map(x=>x.r),
+    relDocs:    docResults.slice(docFirst?1:0, 2).map(x=>x.doc),
+    evidence:   topRule ? evArr(topRule.r.evidence) : [],
+    catPal:     topRule ? getPal(topRule.r.catId) : PALETTES.indigo,
+    catIcon:    topRule ? getIcon(topRule.r.catId) : 'fa-file',
+    catName:    topRule ? getName(topRule.r.catId) : '',
+    confidence: Math.min(99, Math.round(((topRule?.sc||0)+(topDoc?.sc||0)) / 90 * 100)),
+  };
+}
+
+// ────────────────────────────────────────────────
+//  채팅 UI
+// ────────────────────────────────────────────────
+let _lc=0;
+function sendChat(){const inp=document.getElementById('chat-inp');const q=inp.value.trim();if(!q)return;inp.value='';appendUser(q);const lid=appendLoading();setTimeout(()=>{removeMsg(lid);appendAI(genAI(q));S.aiCount++;updateStats();},600+Math.random()*300);}
+function quickAsk(q){document.getElementById('chat-inp').value=q;sendChat();}
+function aiFromCard(t){quickAsk(`"${t}" 규정에 대해 자세히 알려주세요`);}
+
+function appendUser(t){const c=document.getElementById('chat-msgs');const d=document.createElement('div');d.className='anim-slideIn flex justify-end';d.innerHTML=`<div class="max-w-[230px] bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5"><p class="text-xs leading-relaxed">${esc(t)}</p></div>`;c.appendChild(d);c.scrollTop=c.scrollHeight;}
+function appendLoading(){const id=`ld-${_lc++}`;const c=document.getElementById('chat-msgs');const d=document.createElement('div');d.id=id;d.className='anim-slideIn flex gap-2.5';d.innerHTML=`<div class="w-7 h-7 bg-gradient-to-br from-violet-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fa-solid fa-robot text-white text-xs"></i></div><div class="bg-slate-50 rounded-2xl rounded-tl-sm px-3.5 py-3 flex items-center gap-1"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>`;c.appendChild(d);c.scrollTop=c.scrollHeight;return id;}
+function removeMsg(id){const el=document.getElementById(id);if(el)el.remove();}
+
+function appendAI(resp) {
+  const c=document.getElementById('chat-msgs');const d=document.createElement('div');d.className='anim-slideIn flex gap-2.5';
+  const avatar=`<div class="w-7 h-7 bg-gradient-to-br from-violet-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fa-solid fa-robot text-white text-xs"></i></div>`;
+
+  if(!resp.found){
+    d.innerHTML=`${avatar}<div class="bg-slate-50 rounded-2xl rounded-tl-sm px-3.5 py-2.5 max-w-[260px]"><p class="text-xs text-gray-500 leading-relaxed">😅 관련 내용을 찾지 못했습니다.<br>규정을 등록하거나 Google Drive에 관련 문서를 업로드해 주세요.</p></div>`;
+  } else {
+    const evTags = resp.evidence.length
+      ? resp.evidence.map(e=>`<span class="text-[10px] font-medium px-2 py-0.5 rounded-full" style="background:#fffbeb;color:#92400e;border:1px solid #fde68a"><i class="fa-solid fa-paperclip mr-0.5" style="color:#fbbf24;font-size:8px"></i>${esc(e)}</span>`).join('')
+      : '<span class="text-[10px] text-gray-400">없음</span>';
+
+    const docSection = resp.topDoc ? `
+      <div class="ai-section">
+        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">
+          <i class="fa-brands fa-google-drive text-amber-500 mr-0.5"></i>관련 문서
+        </p>
+        <div class="rounded-xl p-2.5 bg-amber-50 border border-amber-100">
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-file-lines text-amber-500 text-xs"></i>
+            <span class="text-[11px] font-bold text-amber-800 truncate">${esc(resp.topDoc.name)}</span>
+          </div>
+          ${resp.topDoc.preview?`<p class="text-[11px] text-amber-700 mt-1 leading-relaxed clamp2">${esc(resp.topDoc.preview)}</p>`:''}
+        </div>
+      </div>` : '';
+
+    const ruleSection = resp.topRule ? `
+      <div class="ai-section">
+        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">
+          <i class="fa-solid fa-book-open text-indigo-500 mr-0.5"></i>근거 규정
+        </p>
+        <div class="rounded-xl p-2.5" style="background:${resp.catPal.bg};border:1px solid ${resp.catPal.border}">
+          <div class="flex items-center gap-1.5 mb-1.5">
+            <i class="fa-solid ${resp.catIcon} text-xs" style="color:${resp.catPal.icon}"></i>
+            <span class="text-[11px] font-bold" style="color:${resp.catPal.text}">${esc(resp.topRule.title)}</span>
+          </div>
+          <p class="text-[11px] text-gray-600 leading-relaxed">${esc(resp.topRule.content)}</p>
+        </div>
+      </div>` : '';
+
+    d.innerHTML=`${avatar}
+    <div class="bg-white border border-gray-100 rounded-2xl rounded-tl-sm shadow-sm overflow-hidden" style="max-width:280px">
+      <div class="px-3.5 py-2 border-b border-gray-50" style="background:linear-gradient(135deg,#f5f3ff,#ede9fe)">
+        <div class="flex justify-between items-center">
+          <span class="text-[10px] font-bold text-violet-700">AI 분석 결과</span>
+          <span class="text-[10px] font-semibold" style="color:${resp.confidence>70?'#16a34a':'#d97706'}">신뢰도 ${resp.confidence}%</span>
+        </div>
+      </div>
+      <div class="px-3.5 py-3 space-y-3">
+        <div class="ai-section">
+          <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1.5"><i class="fa-solid fa-circle-check text-green-500 mr-0.5"></i>판단 결과</p>
+          <p class="text-xs font-semibold text-gray-800 leading-relaxed">${esc(resp.judgment)}</p>
+        </div>
+        ${resp.docFirst ? docSection + ruleSection : ruleSection + docSection}
+        ${resp.topRule?`<div class="ai-section"><p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1.5"><i class="fa-solid fa-paperclip text-amber-500 mr-0.5"></i>필수 증빙</p><div class="flex flex-wrap gap-1">${evTags}</div></div>`:''}
+      </div>
+    </div>`;
+  }
+  c.appendChild(d); c.scrollTop=c.scrollHeight;
+}
+
+// ────────────────────────────────────────────────
+//  앱 초기화 — config.json 우선 로드 (GitHub Pages 공유 설정)
+// ────────────────────────────────────────────────
+async function boot() {
+  // ① 서버(GitHub Pages)의 config.json 자동 로드 — 팀 공유 설정
+  try {
+    const res = await fetch('./config.json', { cache: 'no-cache' });
+    if (res.ok) {
+      const rc = await res.json();
+      if (rc.clientId) { CFG.clientId = rc.clientId; localStorage.setItem(LS.CLIENT_ID, rc.clientId); }
+      if (rc.apiUrl)   { CFG.apiUrl   = rc.apiUrl;   localStorage.setItem(LS.API_URL,   rc.apiUrl);   }
+      if (rc.folderId) { CFG.folderId = rc.folderId; localStorage.setItem(LS.FOLDER_ID, rc.folderId); }
+      if (rc.allowed) {
+        const a = Array.isArray(rc.allowed) ? rc.allowed.join('\n') : rc.allowed;
+        CFG.allowed = a; localStorage.setItem(LS.ALLOWED, a);
+      }
+      console.log('[Finance AI] config.json 로드 완료');
+    }
+  } catch(e) {
+    // config.json 없으면 localStorage 설정값 사용 (로컬 실행 / 오프라인)
+    console.log('[Finance AI] config.json 없음 — localStorage 설정값 사용');
+  }
+
+  // ② Client ID 없으면 설정 안내 표시
+  if (!CFG.clientId) {
+    document.getElementById('setup-notice').classList.remove('hidden');
+  }
+
+  // ③ 저장된 로그인 세션 복원
+  const saved = localStorage.getItem(LS.USER);
+  if (saved) {
+    try {
+      const user = JSON.parse(saved);
+      if (isEmailAllowed(user.email)) { loginSuccess(user); return; }
+    } catch(e) {}
+  }
+
+  // ④ 로그인 화면 표시
+  document.getElementById('login-screen').style.display = 'flex';
+
+  // ⑤ Google Sign-In 초기화 (GIS 라이브러리 로드 대기)
+  const tryInit = () => {
+    if (typeof google !== 'undefined' && google.accounts) initGoogleSignIn();
+    else setTimeout(tryInit, 500);
+  };
+  tryInit();
+}
+
+boot();
+</script>
+</body>
+</html>
